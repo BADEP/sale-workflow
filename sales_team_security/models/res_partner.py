@@ -14,6 +14,7 @@ class ResPartner(models.Model):
     user_id = fields.Many2one(index=True)
 
     @api.model
+    @api.ormcache("operation", "self.env._access_context")
     def _access_domain(self, operation):
         """Inject extra domain for restricting partners when the user
         has the group 'Sales / User: Own Documents Only'.
@@ -23,11 +24,7 @@ class ResPartner(models.Model):
         group_my_records = "sales_team.group_sale_salesman"
         group_all_records = "sales_team.group_sale_salesman_all_leads"
         group_team_manager = "sales_team_security.group_sale_team_manager"
-        if (
-            not self.env.su
-            and user.has_group(group_my_records)
-            and not user.has_group(group_all_records)
-        ):
+        if user.has_group(group_my_records) and not user.has_group(group_all_records):
             domain_followers = Domain(
                 [
                     "|",
@@ -39,10 +36,13 @@ class ResPartner(models.Model):
             extra_domain = domain_followers | domain_user
 
             if user.has_group(group_team_manager):
-                user_teams = user.crm_team_member_ids.mapped("crm_team_id")
+                # Filter memberships explicitly: access methods are often called
+                # with active_test=False, and past membership must not grant access
+                memberships = user.crm_team_member_ids.filtered("active")
+                user_teams = memberships.crm_team_id
                 if user_teams:
-                    team_user_ids = user_teams.mapped("crm_team_member_ids.user_id").ids
-                    domain_team = Domain([("user_id", "in", team_user_ids)])
+                    team_members = user_teams.crm_team_member_ids.filtered("active")
+                    domain_team = Domain([("user_id", "in", team_members.user_id.ids)])
                     extra_domain = extra_domain | domain_team
 
             res = extra_domain & res

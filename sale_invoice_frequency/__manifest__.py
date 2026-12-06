@@ -18,10 +18,10 @@
         "account",
     ],
     "data": [
+        "security/ir.access.csv",
         "data/sale_invoice_frequency_data.xml",
         "views/sale_invoice_frequency_view.xml",
         "views/res_partner_view.xml",
         "views/sale_order_view.xml",
-        "security/ir.access.csv",
     ],
 }
