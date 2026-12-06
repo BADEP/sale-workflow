@@ -3,9 +3,8 @@
 
 {
     "name": "Sale Discount Display Amount",
-    "summary": """
-        This addon intends to display the amount of the discount computed on
-        sale_order_line and sale_order level""",
+    "summary": "This addon intends to display the amount of the discount computed "
+    "on sale_order_line and sale_order level",
     "version": "20.0.1.0.0",
     "license": "AGPL-3",
     "author": "ACSONE SA/NV, Odoo Community Association (OCA)",
